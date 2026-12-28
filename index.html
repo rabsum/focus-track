@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Focus Track — Multiple Object Tracking</title>
+  <meta name="description" content="Track highlighted target dots as every dot drifts and bounces across the arena, then tap all original targets.">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%230f172a'/%3E%3Ccircle cx='12' cy='12' r='4.5' fill='%2334d399'/%3E%3Ccircle cx='24' cy='16' r='4.5' fill='%2364748b'/%3E%3Ccircle cx='16' cy='25' r='4.5' fill='%2334d399'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="badge-icon" aria-hidden="true">&#9678;</span><div><h1>Focus Track</h1><p class="subtitle">Multiple Object Tracking</p></div></div>
+    <div class="hud-pills" aria-live="polite">
+      <span class="pill accent">Level <strong id="lvl-val">1</strong></span>
+      <span class="pill">Targets <strong id="tgt-val">3</strong></span>
+      <span class="pill">Best <strong id="st-best">-</strong></span>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="toolbar">
+      <button type="button" class="btn primary" id="btn-start">Start Track</button>
+    </section>
+    <section class="stage-card">
+      <canvas id="stage" width="560" height="400" role="application" aria-label="Multiple object tracking arena. Watch the glowing targets, track them as they move, then tap them when motion stops."></canvas>
+      <p id="status" class="status" role="status" aria-live="polite">Tap Start Track. Keep your eyes on the emerald target dots while all dots disguise and move.</p>
+      <div id="result-box" class="result-box hidden" aria-live="polite"></div>
+    </section>
+    <section class="stats-bar">
+      <div class="stat"><span class="k">Played</span><strong id="st-played">0</strong></div>
+      <div class="stat"><span class="k">Best Level</span><strong id="st-lvl">1</strong></div>
+      <button type="button" class="btn" id="btn-share">Share</button>
+    </section>
+  </main>
+  <footer class="foot">Offline multiple-object tracking drill &middot; zero dependencies.</footer>
+  <script src="app.js"></script>
+</body>
+</html>
