@@ -7,7 +7,13 @@
   const resultBox = document.getElementById("result-box");
   const btnStart = document.getElementById("btn-start");
 
-  let level = 1, balls = [], picks = new Set(), phase = "idle", phaseEnd = 0, rafId = null;
+  const DIFFS = {
+    normal: { label: "Normal", dur: 4500, speedBoost: 1.0, extraBalls: 0, extraTgts: 0 },
+    hard: { label: "Hard", dur: 6000, speedBoost: 1.45, extraBalls: 2, extraTgts: 1 },
+    extreme: { label: "Extreme", dur: 7400, speedBoost: 1.85, extraBalls: 4, extraTgts: 2 },
+  };
+  let difficulty = "normal", kindMode = "classic";
+  let level = 1, balls = [], picks = new Set(), phase = "idle", phaseEnd = 0, rafId = null, moveStart = 0;
 
   function loadStats() {
     try { return JSON.parse(localStorage.getItem(STORE_KEY)) || { played: 0, bestLvl: 1 }; }
@@ -21,25 +27,28 @@
   }
 
   function spawnBalls() {
-    const count = Math.min(12, 7 + level);
-    const targets = Math.min(5, 2 + Math.ceil(level / 2));
-    const speed = 1.6 + Math.min(2.6, level * 0.35);
+    const cfg = DIFFS[difficulty];
+    const count = Math.min(16, 7 + level + cfg.extraBalls);
+    const targets = Math.min(6, 2 + Math.ceil(level / 2) + cfg.extraTgts);
+    const speed = (1.6 + Math.min(2.6, level * 0.35)) * cfg.speedBoost;
     const out = [];
     for (let i = 0; i < count; i++) {
       let x = 60, y = 60;
       for (let t = 0; t < 40; t++) {
         x = 36 + Math.random() * (canvas.width - 72);
         y = 36 + Math.random() * (canvas.height - 72);
-        if (out.every((b) => Math.hypot(b.x - x, b.y - y) > 48)) break;
+        if (out.every((b) => Math.hypot(b.x - x, b.y - y) > 44)) break;
       }
       const a = Math.random() * Math.PI * 2;
-      out.push({ x, y, r: 19, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, target: i < targets });
+      const r = difficulty === "extreme" ? 15 + Math.random() * 8 : 19;
+      out.push({ x, y, r, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, target: i < targets });
     }
     return { out, targets };
   }
 
   function draw() {
     ctx.fillStyle = "#091220"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (phase === "move" && kindMode === "blink" && Math.floor((performance.now() - moveStart) / 380) % 4 === 2) return;
     balls.forEach((b, idx) => {
       let fill = "#64748b", ring = "#94a3b8";
       if (phase === "cue" && b.target) { fill = "#34d399"; ring = "#a7f3d0"; }
@@ -59,16 +68,17 @@
     if (phase === "cue") {
       draw();
       if (now >= phaseEnd) {
-        phase = "move";
-        phaseEnd = now + 4500;
+        phase = "move"; moveStart = now;
+        phaseEnd = now + DIFFS[difficulty].dur;
         statusEl.textContent = "Track your targets through the drift...";
       }
       rafId = requestAnimationFrame(step);
       return;
     }
     if (phase === "move") {
+      const mult = kindMode === "accel" ? 1 + ((now - moveStart) / DIFFS[difficulty].dur) * 0.9 : 1;
       for (const b of balls) {
-        b.x += b.vx; b.y += b.vy;
+        b.x += b.vx * mult; b.y += b.vy * mult;
         if (b.x < b.r + 8 || b.x > canvas.width - b.r - 8) b.vx *= -1;
         if (b.y < b.r + 8 || b.y > canvas.height - b.r - 8) b.vy *= -1;
       }
@@ -127,6 +137,16 @@
     }
   });
 
+  document.querySelectorAll(".diff-btn").forEach((btn) => btn.addEventListener("click", () => {
+    difficulty = btn.dataset.diff;
+    document.querySelectorAll(".diff-btn").forEach((b) => { b.classList.toggle("active", b === btn); b.setAttribute("aria-pressed", String(b === btn)); });
+    const { out, targets } = spawnBalls(); balls = out; picks = new Set(); phase = "idle";
+    document.getElementById("tgt-val").textContent = String(targets); draw();
+  }));
+  document.querySelectorAll(".ratio-btn").forEach((btn) => btn.addEventListener("click", () => {
+    kindMode = btn.dataset.kind;
+    document.querySelectorAll(".ratio-btn").forEach((b) => { b.classList.toggle("active", b === btn); b.setAttribute("aria-pressed", String(b === btn)); });
+  }));
   btnStart.addEventListener("click", startRound);
   document.getElementById("btn-share").addEventListener("click", () => {
     const st = loadStats();

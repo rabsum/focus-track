@@ -19,6 +19,16 @@
     </div>
   </header>
   <main class="wrap">
+    <section class="ratio-bar" role="group" aria-label="Difficulty level">
+      <button type="button" class="diff-btn active" data-diff="normal" aria-pressed="true">Normal</button>
+      <button type="button" class="diff-btn" data-diff="hard" aria-pressed="false">Hard</button>
+      <button type="button" class="diff-btn" data-diff="extreme" aria-pressed="false">Extreme</button>
+    </section>
+    <section class="ratio-bar" role="group" aria-label="Tracking mode">
+      <button type="button" class="ratio-btn active" data-kind="classic" aria-pressed="true">Classic</button>
+      <button type="button" class="ratio-btn" data-kind="accel" aria-pressed="false">Speedup</button>
+      <button type="button" class="ratio-btn" data-kind="blink" aria-pressed="false">Flicker</button>
+    </section>
     <section class="toolbar">
       <button type="button" class="btn primary" id="btn-start">Start Track</button>
     </section>
